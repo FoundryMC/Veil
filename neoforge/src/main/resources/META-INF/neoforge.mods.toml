@@ -45,7 +45,11 @@ description='''${description}'''
 [[mixins]]
     config = "${mod_id}.scheduler.mixins.json"
 [[mixins]]
+    config = "${mod_id}.screenshake.mixins.json"
+[[mixins]]
     config = "${mod_id}.shader.mixins.json"
+[[mixins]]
+    config = "${mod_id}.shader_recompile.mixins.json"
 [[mixins]]
     config = "${mod_id}.neoforge.mixins.json"
 [[accessTransformers]]
@@ -77,5 +81,5 @@ description='''${description}'''
 [[dependencies.${mod_id}]]
     modId = "imguimc"
     type = "optional"
-    versionRange = "[${imguimc_version},2.0.0)"
-    reason = "${mod_name} supports imguimc ${imguimc_version} to 2.0.0"
+    versionRange = "[${imguimc_version},3.0.0)"
+    reason = "${mod_name} supports imguimc ${imguimc_version} to 3.0.0"

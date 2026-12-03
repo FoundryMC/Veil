@@ -1,6 +1,6 @@
 {
-  "vertex": "veil:light/spot",
-  "fragment": "veil:light/spot",
+  "vertex": "veil:light/area",
+  "fragment": "veil:light/area",
   "textures": {
     "AlbedoSampler": "veil:dynamic_buffer/albedo",
     "NormalSampler": "veil:dynamic_buffer/normal",
@@ -8,5 +8,8 @@
       "type": "framebuffer",
       "name": "minecraft:main:depth"
     }
-  }
+  },
+  "definitions": [
+    "SPOTLIGHT"
+  ]
 }

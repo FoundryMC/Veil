@@ -1,16 +1,18 @@
 package foundry.veil.api.client.render.light.data;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import foundry.veil.api.client.color.Colorc;
 import foundry.veil.api.client.editor.EditorAttributeProvider;
 import foundry.veil.api.client.registry.LightTypeRegistry;
 import foundry.veil.api.client.render.CullFrustum;
+import foundry.veil.api.client.render.MatrixStack;
 import foundry.veil.api.client.render.light.DDALightData;
 import foundry.veil.api.client.render.light.InstancedLightData;
+import foundry.veil.api.client.render.light.LightGuideProvider;
 import imgui.ImGui;
 import net.minecraft.client.Camera;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.ApiStatus;
 import org.joml.*;
 
 import java.lang.Math;
@@ -19,9 +21,9 @@ import java.nio.ByteBuffer;
 /**
  * Represents a light emitting quad in the world.
  *
- * @since 2.0.0
+ * @since 4.4.0
  */
-public class SpotLightData extends LightData implements InstancedLightData, DDALightData, EditorAttributeProvider {
+public class SpotLightData extends LightData implements InstancedLightData, DDALightData, EditorAttributeProvider, LightGuideProvider {
 
     private static final float MAX_ANGLE_SIZE = (float) (65535.0 / 2.0 / Math.PI);
 
@@ -34,6 +36,7 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
     protected float angle;
     protected float distance;
     protected boolean occlusionEnabled;
+    protected float inscattering;
 
     public SpotLightData() {
         this.matrix = new Matrix4d();
@@ -45,16 +48,7 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
         this.angle = (float) Math.toRadians(45);
         this.distance = 1.0F;
         this.occlusionEnabled = false;
-    }
-
-    /**
-     * @deprecated No longer used
-     */
-    @ApiStatus.ScheduledForRemoval(inVersion = "5.0.0")
-    @Deprecated
-    protected void updateMatrix() {
-        Quaternionfc orientation = this.getOrientation();
-        this.matrix.rotation(orientation).translate(this.position);
+        this.inscattering = 0.0F;
     }
 
     @Override
@@ -64,9 +58,8 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
 
     /**
      * @return The XYZ position of this light in the world
-     * @apiNote The return type will change to {@link Vector3dc} in 5.0.0. Use {@link #getPositionMutable()} to mutate this
      */
-    public Vector3d getPosition() {
+    public Vector3dc getPosition() {
         return this.position;
     }
 
@@ -74,7 +67,6 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
      * Allows the value to be safely modified.
      *
      * @return The XYZ position of this light in the world
-     * @since 4.3.0
      */
     public Vector3d getPositionMutable() {
         this.markDirty();
@@ -83,9 +75,8 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
 
     /**
      * @return The current orientation of the light
-     * @apiNote The return type will change to {@link Quaternionfc} in 5.0.0. Use {@link #getOrientationMutable()} to mutate this
      */
-    public Quaternionf getOrientation() {
+    public Quaternionfc getOrientation() {
         return this.orientation;
     }
 
@@ -93,15 +84,14 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
      * Allows the value to be safely modified.
      *
      * @return The current orientation of the light
-     * @since 4.3.0
      */
     public Quaternionf getOrientationMutable() {
+        this.markDirty();
         return this.orientation;
     }
 
     /**
      * @return The size of the light's surface
-     * @apiNote The return type will change to {@link Vector2fc} in 5.0.0.
      */
     public float getSize() {
         return this.size;
@@ -124,6 +114,14 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
     @Override
     public boolean isOcclusionEnabled() {
         return this.occlusionEnabled;
+    }
+
+    /**
+     * @return The strength of the light's in-scattering effect.
+     * @since 4.4.0
+     */
+    public float getInscatteringStrength() {
+        return this.inscattering;
     }
 
     /**
@@ -161,6 +159,15 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
 
     public SpotLightData setOcclusionEnabled(boolean occlusionEnabled) {
         this.occlusionEnabled = occlusionEnabled;
+        this.markDirty();
+        return this;
+    }
+
+    /**
+     * @since 4.4.0
+     * */
+    public SpotLightData setInscatteringStrength(float inscattering) {
+        this.inscattering = inscattering;
         this.markDirty();
         return this;
     }
@@ -207,8 +214,10 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
         buffer.putFloat(this.size);
 
         buffer.putShort((short) Mth.clamp((int) (this.angle * MAX_ANGLE_SIZE), 0, 65535));
+        buffer.position(buffer.position() + 2); // Padding
         buffer.putFloat(this.distance);
         buffer.putFloat(this.occlusionEnabled ? 1.0F : 0.0F);
+        buffer.putFloat(this.inscattering);
     }
 
     @Override
@@ -248,6 +257,8 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
 
         float[] editAngle = new float[]{this.angle};
         float[] editDistance = new float[]{this.distance};
+
+        float[] editInscattering = new float[]{this.inscattering};
 
         if (ImGui.sliderAngle("size", editSize, 0.1F, 180.0F, "%.1f")) {
             this.setSize(editSize[0]);
@@ -308,5 +319,40 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
             this.occlusionEnabled = !this.occlusionEnabled;
             this.markDirty();
         }
+
+        if (ImGui.dragScalar("In-scattering", editInscattering, 0.01F, 0.0F)) {
+            this.setInscatteringStrength(editInscattering[0]);
+        }
+    }
+
+    @Override
+    public void renderLightGuide(MatrixStack stack, VertexConsumer consumer) {
+        stack.matrixPush();
+
+        stack.translate(this.position.x, this.position.y, this.position.z);
+        Vector3f rot = this.orientation.getEulerAnglesXYZ(new Vector3f()).mul(-1);
+        stack.rotate(new Quaternionf().rotateX(rot.x).rotateLocalY(rot.y).rotateLocalZ(rot.z));
+
+        Matrix4f pose = stack.position();
+
+        float radius = this.distance * (float) Math.tan(this.size);
+
+        for (int i = -8; i < 25; i++) {
+            float x = (float) Math.sin(i / (float) 32 * Mth.TWO_PI) * radius;
+            float y = (float) Math.cos(i / (float) 32 * Mth.TWO_PI) * radius;
+            consumer.addVertex(pose, x, y, this.distance).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
+        }
+
+        int spokes = 8;
+        for (int i = 0; i < spokes; i++) {
+            float theta = i / (float) spokes * Mth.TWO_PI;
+            float x = (float) Math.sin(theta) * radius;
+            float y = (float) Math.cos(theta) * radius;
+
+            consumer.addVertex(pose, 0, 0, 0).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
+            consumer.addVertex(pose, x, y, this.distance).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
+        }
+
+        stack.matrixPop();
     }
 }
