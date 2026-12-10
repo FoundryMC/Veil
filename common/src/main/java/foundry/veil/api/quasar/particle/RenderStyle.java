@@ -148,10 +148,16 @@ public abstract class RenderStyle implements NativeResource {
         this.vertexArray.bind();
         this.vertexArray.drawInstancedWithRenderType(renderType, visibleParticles.size());
 
-        RenderType bloomRenderType = particles.getFirst().getRenderData().getBloomRenderType();
+        RenderData firstRenderData = particles.getFirst().getRenderData();
+        RenderType bloomRenderType = firstRenderData.getBloomRenderType();
+
         if (bloomRenderType != null) {
+            float strength = firstRenderData.getBloomStrength();
+            float[] previousColor = RenderSystem.getShaderColor().clone();
+            RenderSystem.setShaderColor(previousColor[0] * strength, previousColor[1] * strength, previousColor[2] * strength, previousColor[3]);
             this.vertexArray.bind();
             this.vertexArray.drawInstancedWithRenderType(bloomRenderType, visibleParticles.size());
+            RenderSystem.setShaderColor(previousColor[0], previousColor[1], previousColor[2], previousColor[3]);
         }
     }
 
