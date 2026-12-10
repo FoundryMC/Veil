@@ -147,6 +147,12 @@ public abstract class RenderStyle implements NativeResource {
 
         this.vertexArray.bind();
         this.vertexArray.drawInstancedWithRenderType(renderType, visibleParticles.size());
+
+        RenderType bloomRenderType = particles.getFirst().getRenderData().getBloomRenderType();
+        if (bloomRenderType != null) {
+            this.vertexArray.bind();
+            this.vertexArray.drawInstancedWithRenderType(bloomRenderType, visibleParticles.size());
+        }
     }
 
     /**
@@ -168,6 +174,21 @@ public abstract class RenderStyle implements NativeResource {
         }
 
         return VeilRenderType.quasarParticle(RenderData.BLANK, additive);
+    }
+
+    public RenderType getBloomRenderType(QuasarParticle particle, RenderData renderData) {
+        boolean additive = renderData.isAdditive();
+        TextureAtlasSprite atlasSprite = renderData.getAtlasSprite();
+        if (atlasSprite != null) {
+            return VeilRenderType.quasarParticleBloom(atlasSprite.atlasLocation(), additive);
+        }
+
+        SpriteData spriteData = renderData.getSpriteData();
+        if (spriteData != null) {
+            return VeilRenderType.quasarParticleBloom(spriteData.sprite(), additive);
+        }
+
+        return VeilRenderType.quasarParticleBloom(RenderData.BLANK, additive);
     }
 
     @Override

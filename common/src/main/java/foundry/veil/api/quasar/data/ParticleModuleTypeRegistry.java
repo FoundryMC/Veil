@@ -9,6 +9,7 @@ import foundry.veil.api.quasar.data.module.collision.CollisionSubEmitterData;
 import foundry.veil.api.quasar.data.module.collision.DieOnCollisionModuleData;
 import foundry.veil.api.quasar.data.module.force.*;
 import foundry.veil.api.quasar.data.module.init.*;
+import foundry.veil.api.quasar.data.module.render.BloomParticleModuleData;
 import foundry.veil.api.quasar.data.module.render.ColorParticleModuleData;
 import foundry.veil.api.quasar.data.module.render.TrailParticleModuleData;
 import foundry.veil.api.quasar.data.module.update.TickRotationParticleModuleData;
@@ -132,6 +133,7 @@ public class ParticleModuleTypeRegistry {
 
     // RENDER
     public static final ModuleType<TrailParticleModuleData> TRAIL = registerModule("trail", TrailParticleModuleData.CODEC, () -> new TrailParticleModuleData(new ArrayList<>()));
+    public static final ModuleType<BloomParticleModuleData> BLOOM = registerModule("bloom", BloomParticleModuleData.CODEC, BloomParticleModuleData::new);
     public static final ModuleType<ColorParticleModuleData> COLOR = registerModule("color", ColorParticleModuleData.CODEC, () -> new ColorParticleModuleData(new ColorGradient(1, 1, 1, 1), MolangExpression.ZERO));
     //    ModuleType<ColorOverTimeParticleModule> COLOR_OVER_LIFETIME = registerRenderModule("color_over_lifetime", ColorOverTimeParticleModule.CODEC);
     //    ModuleType<ColorOverVelocityParticleModule> COLOR_OVER_VELOCITY = registerRenderModule("color_over_velocity", ColorOverVelocityParticleModule.CODEC);

@@ -43,6 +43,7 @@ public final class RenderData {
     public float agePercent;
 
     private boolean additive;
+    private boolean bloom;
     private SpriteData spriteData;
     private TextureAtlasSprite atlasSprite;
     private RenderType renderType;
@@ -169,6 +170,22 @@ public final class RenderData {
             this.renderType = this.particle.getData().renderStyle().getRenderType(this.particle, this);
         }
         return this.renderType;
+    }
+
+    public @Nullable RenderType getBloomRenderType() {
+        if (!this.bloom) {
+            return null;
+        }
+        return this.particle.getData().renderStyle().getBloomRenderType(this.particle, this);
+    }
+
+    public boolean isBloom() {
+        return this.bloom;
+    }
+
+    public void setBloom(boolean bloom) {
+        this.bloom = bloom;
+        this.markDirty();
     }
 
     public List<Trail> getTrails() {
