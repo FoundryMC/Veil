@@ -71,6 +71,17 @@ public final class VeilRenderType extends RenderType {
                 .createCompositeState(false);
         return create(Veil.MODID + ":quasar_particle", VeilVertexFormat.QUASAR_PARTICLE, VertexFormat.Mode.QUADS, SMALL_BUFFER_SIZE, false, true, state);
     });
+    private static final BiFunction<ResourceLocation, Boolean, RenderType> QUASAR_PARTICLE_BLOOM = Util.memoize((texture, additive) -> {
+        CompositeState state = RenderType.CompositeState.builder()
+                .setShaderState(PARTICLE)
+                .setTextureState(new TextureStateShard(texture, false, false))
+                .setTransparencyState(additive ? ADDITIVE_TRANSPARENCY : TRANSLUCENT_TRANSPARENCY)
+                .setLightmapState(LIGHTMAP)
+                .setWriteMaskState(COLOR_DEPTH_WRITE)
+                .setOutputState(VeilRenderSystem.BLOOM_SHARD)
+                .createCompositeState(false);
+        return create(Veil.MODID + ":quasar_particle_bloom", VeilVertexFormat.QUASAR_PARTICLE, VertexFormat.Mode.QUADS, SMALL_BUFFER_SIZE, false, true, state);
+    });
     private static final BiFunction<ResourceLocation, Boolean, RenderType> QUASAR_TRAIL = Util.memoize((texture, additive) -> {
         CompositeState state = CompositeState.builder()
                 .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
@@ -94,6 +105,10 @@ public final class VeilRenderType extends RenderType {
 
     public static RenderType quasarParticle(ResourceLocation texture, boolean additive) {
         return QUASAR_PARTICLE.apply(texture, additive);
+    }
+
+    public static RenderType quasarParticleBloom(ResourceLocation texture, boolean additive) {
+        return QUASAR_PARTICLE_BLOOM.apply(texture, additive);
     }
 
     public static RenderType quasarTrail(@Nullable ResourceLocation texture) {

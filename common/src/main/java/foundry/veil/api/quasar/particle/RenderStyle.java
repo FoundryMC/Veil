@@ -147,6 +147,18 @@ public abstract class RenderStyle implements NativeResource {
 
         this.vertexArray.bind();
         this.vertexArray.drawInstancedWithRenderType(renderType, visibleParticles.size());
+
+        RenderData firstRenderData = particles.getFirst().getRenderData();
+        RenderType bloomRenderType = firstRenderData.getBloomRenderType();
+
+        if (bloomRenderType != null) {
+            float strength = firstRenderData.getBloomStrength();
+            float[] previousColor = RenderSystem.getShaderColor().clone();
+            RenderSystem.setShaderColor(previousColor[0] * strength, previousColor[1] * strength, previousColor[2] * strength, previousColor[3]);
+            this.vertexArray.bind();
+            this.vertexArray.drawInstancedWithRenderType(bloomRenderType, visibleParticles.size());
+            RenderSystem.setShaderColor(previousColor[0], previousColor[1], previousColor[2], previousColor[3]);
+        }
     }
 
     /**
@@ -168,6 +180,21 @@ public abstract class RenderStyle implements NativeResource {
         }
 
         return VeilRenderType.quasarParticle(RenderData.BLANK, additive);
+    }
+
+    public RenderType getBloomRenderType(QuasarParticle particle, RenderData renderData) {
+        boolean additive = renderData.isAdditive();
+        TextureAtlasSprite atlasSprite = renderData.getAtlasSprite();
+        if (atlasSprite != null) {
+            return VeilRenderType.quasarParticleBloom(atlasSprite.atlasLocation(), additive);
+        }
+
+        SpriteData spriteData = renderData.getSpriteData();
+        if (spriteData != null) {
+            return VeilRenderType.quasarParticleBloom(spriteData.sprite(), additive);
+        }
+
+        return VeilRenderType.quasarParticleBloom(RenderData.BLANK, additive);
     }
 
     @Override
