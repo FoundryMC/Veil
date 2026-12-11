@@ -192,7 +192,6 @@ void main() {
 
     float reflectivity = 0.05;
     vec3 diffuseColor = diffuse * lightColor;
-    #ifndef SPOTLIGHT
     if (uvs.x >= 0 && uvs.y >= 0 && uvs.z >= 0 && uvs.w >= 0) {
         vec3 point = areaTextureCoordinate(pos, lightMat);
 
@@ -208,7 +207,6 @@ void main() {
 
         diffuseColor *= proj_color.rgb * proj_color.a;
     }
-    #endif
 
     fragColor = vec4(albedoColor.rgb * diffuseColor * (1.0 - reflectivity) + diffuseColor * reflectivity, 1.0);
 }
