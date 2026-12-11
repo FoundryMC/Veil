@@ -60,6 +60,10 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
         this.distance = 1.0F;
         this.occlusionEnabled = false;
         this.inscattering = 0.0F;
+
+        this.textureLocation = ResourceLocation.fromNamespaceAndPath("", "");
+        this.textureUVMin = new Vector2f();
+        this.textureUVMax = new Vector2f(1);
     }
 
     @Override
