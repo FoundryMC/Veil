@@ -1,5 +1,6 @@
 package foundry.veil.mixin.resource.client;
 
+import foundry.veil.Veil;
 import foundry.veil.ext.TextureAtlasExtension;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -17,6 +18,9 @@ public class ResourceTextureAtlasMixin implements TextureAtlasExtension {
 
     @Override
     public boolean veil$hasTexture(ResourceLocation location) {
+        if (location == null) {
+            Veil.LOGGER.warn("Attempted to check if atlas has null texture!");
+        }
         return this.texturesByName.containsKey(location);
     }
 }
