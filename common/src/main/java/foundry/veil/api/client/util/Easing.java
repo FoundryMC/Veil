@@ -2,14 +2,46 @@ package foundry.veil.api.client.util;
 
 import foundry.veil.api.util.EnumCodec;
 import net.minecraft.util.Mth;
+import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 
 /**
  * @author amo
+ * @see <a href="https://easings.net/">Easing Functions Cheat Sheet</a>
  */
-public enum Easing {
+public enum Easing implements Interpolation {
+    /**
+     * @since 4.6.0
+     */
+    STEP {
+        public float ease(float x) {
+            return x < 1.0F ? 0 : 1;
+        }
+        public float interpolate(float a, float b, float delta) {
+            return delta < 1.0F ? a : b;
+        }
+        public Quaternionf interpolate(Quaternionfc a, Quaternionfc b, float delta, Quaternionf result) {
+            return result.set(delta < 1.0F ? a : b);
+        }
+    },
     LINEAR {
         public float ease(float x) {
             return x;
+        }
+    },
+    EASE_IN_SINE {
+        public float ease(float x) {
+            return 1 - Mth.cos((float) ((x * Math.PI) / 2));
+        }
+    },
+    EASE_OUT_SINE {
+        public float ease(float x) {
+            return Mth.sin((float) ((x * Math.PI) / 2));
+        }
+    },
+    EASE_IN_OUT_SINE {
+        public float ease(float x) {
+            return -(Mth.cos((float) (Math.PI * x)) - 1) / 2;
         }
     },
     EASE_IN_QUAD {
@@ -70,21 +102,6 @@ public enum Easing {
     EASE_IN_OUT_QUINT {
         public float ease(float x) {
             return x < 0.5 ? 16 * x * x * x * x * x : (float) (1 - Math.pow(-2 * x + 2, 5) / 2);
-        }
-    },
-    EASE_IN_SINE {
-        public float ease(float x) {
-            return 1 - Mth.cos((float) ((x * Math.PI) / 2));
-        }
-    },
-    EASE_OUT_SINE {
-        public float ease(float x) {
-            return Mth.sin((float) ((x * Math.PI) / 2));
-        }
-    },
-    EASE_IN_OUT_SINE {
-        public float ease(float x) {
-            return -(Mth.cos((float) (Math.PI * x)) - 1) / 2;
         }
     },
     EASE_IN_EXPO {
@@ -230,12 +247,7 @@ public enum Easing {
             .values(Easing.class)
             .build();
 
-    /**
-     * Applies the easing to the specified input.
-     *
-     * @param x The input percentage from <code>0</code> to <code>1</code>
-     * @return A remapped value from <code>0</code> to <code>1</code> that follows this easing
-     */
+    @Override
     public abstract float ease(float x);
 
     private static float bounceOut(float x) {

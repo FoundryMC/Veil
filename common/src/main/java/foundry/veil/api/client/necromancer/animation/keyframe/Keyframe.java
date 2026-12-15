@@ -1,5 +1,6 @@
 package foundry.veil.api.client.necromancer.animation.keyframe;
 
+import foundry.veil.api.client.util.Interpolation;
 import org.joml.Quaternionfc;
 import org.joml.Vector3fc;
 
