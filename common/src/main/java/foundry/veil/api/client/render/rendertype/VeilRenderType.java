@@ -25,7 +25,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -71,6 +74,17 @@ public final class VeilRenderType extends RenderType {
                 .createCompositeState(false);
         return create(Veil.MODID + ":quasar_particle", VeilVertexFormat.QUASAR_PARTICLE, VertexFormat.Mode.QUADS, SMALL_BUFFER_SIZE, false, true, state);
     });
+    private static final BiFunction<ResourceLocation, Boolean, RenderType> QUASAR_PARTICLE_BLOOM = Util.memoize((texture, additive) -> {
+        CompositeState state = RenderType.CompositeState.builder()
+                .setShaderState(PARTICLE)
+                .setTextureState(new TextureStateShard(texture, false, false))
+                .setTransparencyState(additive ? ADDITIVE_TRANSPARENCY : TRANSLUCENT_TRANSPARENCY)
+                .setLightmapState(LIGHTMAP)
+                .setWriteMaskState(COLOR_DEPTH_WRITE)
+                .setOutputState(VeilRenderSystem.BLOOM_SHARD)
+                .createCompositeState(false);
+        return create(Veil.MODID + ":quasar_particle_bloom", VeilVertexFormat.QUASAR_PARTICLE, VertexFormat.Mode.QUADS, SMALL_BUFFER_SIZE, false, true, state);
+    });
     private static final BiFunction<ResourceLocation, Boolean, RenderType> QUASAR_TRAIL = Util.memoize((texture, additive) -> {
         CompositeState state = CompositeState.builder()
                 .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
@@ -90,10 +104,17 @@ public final class VeilRenderType extends RenderType {
                 .setCullState(NO_CULL)
                 .createCompositeState(false);
         return RenderType.create(Veil.MODID + ":quasar_trail", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.TRIANGLE_STRIP, TRANSIENT_BUFFER_SIZE, false, false, state);
-    }) ;
+    });
 
     public static RenderType quasarParticle(ResourceLocation texture, boolean additive) {
         return QUASAR_PARTICLE.apply(texture, additive);
+    }
+
+    /**
+     * @since 4.6.0
+     */
+    public static RenderType quasarParticleBloom(ResourceLocation texture, boolean additive) {
+        return QUASAR_PARTICLE_BLOOM.apply(texture, additive);
     }
 
     public static RenderType quasarTrail(@Nullable ResourceLocation texture) {
