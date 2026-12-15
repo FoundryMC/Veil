@@ -47,7 +47,9 @@ public final class RenderData {
     private SpriteData spriteData;
     private TextureAtlasSprite atlasSprite;
     private RenderType renderType;
+    private RenderType bloomRenderType;
     private boolean renderTypeDirty;
+    private boolean bloomRenderTypeDirty;
 
     private final List<Trail> trails;
 
@@ -101,6 +103,7 @@ public final class RenderData {
      */
     public void markDirty() {
         this.renderTypeDirty = true;
+        this.bloomRenderTypeDirty = true;
     }
 
     public Vector3dc getRenderPosition() {
@@ -168,28 +171,52 @@ public final class RenderData {
     public RenderType getRenderType() {
         if (this.renderTypeDirty) {
             this.renderType = this.particle.getData().renderStyle().getRenderType(this.particle, this);
+            this.bloomRenderType = this.particle.getData().renderStyle().getRenderType(this.particle, this);
         }
         return this.renderType;
     }
 
+    /**
+     * @return The bloom render type to use for this particle or <code>null</code> for no bloom
+     * @since 4.6.0
+     */
     public @Nullable RenderType getBloomRenderType() {
         if (this.bloomStrength <= 0.0F) {
+            this.bloomRenderType = null;
             return null;
         }
-        return this.particle.getData().renderStyle().getBloomRenderType(this.particle, this);
+        if (this.bloomRenderTypeDirty) {
+            this.bloomRenderType = this.particle.getData().renderStyle().getBloomRenderType(this.particle, this);
+        }
+        return this.bloomRenderType;
     }
 
+    /**
+     * @since 4.6.0
+     */
     public boolean isBloom() {
         return this.bloomStrength > 0.0F;
     }
 
+    /**
+     * @since 4.6.0
+     */
     public float getBloomStrength() {
         return this.bloomStrength;
     }
 
+    /**
+     * @since 4.6.0
+     */
     public void setBloomStrength(float bloomStrength) {
-        this.bloomStrength = Math.max(0.0F, bloomStrength);
-        this.markDirty();
+        final float newBloomStrength = Math.max(0.0F, bloomStrength);
+        if (Float.compare(this.bloomStrength, newBloomStrength) == 0) {
+            return;
+        }
+
+        this.bloomStrength = newBloomStrength;
+        // This only affects the bloom render type, so don't invalidate the normal render type
+        this.bloomRenderTypeDirty = true;
     }
 
     public List<Trail> getTrails() {

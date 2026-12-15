@@ -182,6 +182,12 @@ public abstract class RenderStyle implements NativeResource {
         return VeilRenderType.quasarParticle(RenderData.BLANK, additive);
     }
 
+    /**
+     * @return The render type to use for the specified particle when in bloom.
+     * @apiNote This is only called when the render data is marked dirty
+     * @see RenderData#markDirty()
+     * @since 1.3.0
+     */
     public RenderType getBloomRenderType(QuasarParticle particle, RenderData renderData) {
         boolean additive = renderData.isAdditive();
         TextureAtlasSprite atlasSprite = renderData.getAtlasSprite();

@@ -11,10 +11,14 @@ import foundry.veil.api.quasar.emitters.module.InitParticleModule;
 import foundry.veil.api.quasar.particle.ParticleModuleSet;
 import imgui.ImGui;
 
+/**
+ * @since 4.6.0
+ */
 public final class BloomParticleModuleData implements ParticleModuleData, EditorAttributeProvider {
-    
+
+    public static final float DEFAULT_STRENGTH = 1.0F;
     public static final MapCodec<BloomParticleModuleData> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.FLOAT.optionalFieldOf("strength", 1.0F).forGetter(BloomParticleModuleData::strength)
+            Codec.FLOAT.optionalFieldOf("strength", DEFAULT_STRENGTH).forGetter(BloomParticleModuleData::strength)
     ).apply(instance, BloomParticleModuleData::new));
 
     private float strength;
