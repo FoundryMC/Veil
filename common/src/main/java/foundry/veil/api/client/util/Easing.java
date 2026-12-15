@@ -25,7 +25,6 @@ public enum Easing implements Interpolation {
         }
     },
     LINEAR {
-        @Override
         public float ease(float x) {
             return x;
         }
