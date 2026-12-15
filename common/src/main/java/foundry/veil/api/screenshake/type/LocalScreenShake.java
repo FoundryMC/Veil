@@ -1,6 +1,6 @@
 package foundry.veil.api.screenshake.type;
 
-import foundry.veil.api.client.util.Easing;
+import foundry.veil.api.client.util.Interpolation;
 import gg.moonflower.molangcompiler.api.MolangExpression;
 import gg.moonflower.molangcompiler.api.exception.MolangSyntaxException;
 import net.minecraft.client.Camera;
@@ -17,17 +17,17 @@ import net.minecraft.world.phys.Vec3;
 public class LocalScreenShake extends GlobalScreenShake {
 
     private final float radius;
-    private final Easing falloff;
+    private final Interpolation falloff;
     private final Vec3 position;
 
-    public LocalScreenShake(String expression, Vec3 position, int length, float radius, Easing falloff) throws MolangSyntaxException {
+    public LocalScreenShake(String expression, Vec3 position, int length, float radius, Interpolation falloff) throws MolangSyntaxException {
         super(expression, length);
         this.radius = radius;
         this.falloff = falloff;
         this.position = position;
     }
 
-    public LocalScreenShake(MolangExpression expression, Vec3 position, int length, float radius, Easing falloff) {
+    public LocalScreenShake(MolangExpression expression, Vec3 position, int length, float radius, Interpolation falloff) {
         super(expression, length);
         this.radius = radius;
         this.falloff = falloff;
