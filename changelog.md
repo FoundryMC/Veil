@@ -1,8 +1,2 @@
-- Fix NecromancerRenderer.setOverlay using wrong packing
-- Fix FramebufferStack popping!
-- Fix deferred lights breaking when the main render target has stencil ([#207](https://github.com/FoundryMC/Veil/pull/207))
-- Fix Veil spamming the log full when an Iris Shaderpack uses bool uniforms ([#214](https://github.com/FoundryMC/Veil/pull/214))
-- Fix crash on sodium 8.14 ([#219](https://github.com/FoundryMC/Veil/pull/219))
-- Disable imgui multi-viewport on macos to prevent crash ([#219](https://github.com/FoundryMC/Veil/pull/217))
-- Fix Veil shaders with Iris: restore the previous framebuffer and use Iris's default framebuffer ([#213](https://github.com/FoundryMC/Veil/pull/213))
-- Fix bloom in first person ([#197](https://github.com/FoundryMC/Veil/pull/197))
+- Update glsl processor to `0.3.0`. Closes ([#224](https://github.com/FoundryMC/Veil/pull/224))
+- Fix maxComputeWorkGroupCountN and maxComputeWorkGroupSizeN

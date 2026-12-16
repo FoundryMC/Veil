@@ -865,7 +865,7 @@ public final class VeilRenderSystem {
      * @return The GL maximum number of work groups in the X
      */
     public static int maxComputeWorkGroupCountX() {
-        return MAX_COMPUTE_WORK_GROUP_COUNT.get().y();
+        return MAX_COMPUTE_WORK_GROUP_COUNT.get().x();
     }
 
     /**
@@ -879,14 +879,14 @@ public final class VeilRenderSystem {
      * @return The GL maximum number of work groups in the Z
      */
     public static int maxComputeWorkGroupCountZ() {
-        return MAX_COMPUTE_WORK_GROUP_COUNT.get().y();
+        return MAX_COMPUTE_WORK_GROUP_COUNT.get().z();
     }
 
     /**
      * @return The GL maximum number of local work groups in the X
      */
     public static int maxComputeWorkGroupSizeX() {
-        return MAX_COMPUTE_WORK_GROUP_SIZE.get().y();
+        return MAX_COMPUTE_WORK_GROUP_SIZE.get().x();
     }
 
     /**
@@ -900,7 +900,7 @@ public final class VeilRenderSystem {
      * @return The GL maximum number of local work groups in the Z
      */
     public static int maxComputeWorkGroupSizeZ() {
-        return MAX_COMPUTE_WORK_GROUP_SIZE.get().y();
+        return MAX_COMPUTE_WORK_GROUP_SIZE.get().z();
     }
 
     /**
