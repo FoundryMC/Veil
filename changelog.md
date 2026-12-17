@@ -1,2 +1,3 @@
-- Update glsl processor to `0.3.0`. Closes ([#224](https://github.com/FoundryMC/Veil/pull/224))
-- Fix maxComputeWorkGroupCountN and maxComputeWorkGroupSizeN
+- Necromancer keyframedAnimation improvements ([#202](https://github.com/FoundryMC/Veil/pull/202))
+- Bloom Module For Quasar ([#222](https://github.com/FoundryMC/Veil/pull/222))
+- Minor glsl fixes from glsl-processor `0.3.1`
