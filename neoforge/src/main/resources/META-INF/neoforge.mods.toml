@@ -21,6 +21,8 @@ description='''${description}'''
 [[mixins]]
     config = "${mod_id}.dynamicbuffer.mixins.json"
 [[mixins]]
+    config = "${mod_id}.fbostate.mixins.json"
+[[mixins]]
     config = "${mod_id}.fix.mixins.json"
 [[mixins]]
     config = "${mod_id}.framebuffer.mixins.json"

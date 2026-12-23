@@ -3,17 +3,16 @@ package foundry.veil.api.client.render.framebuffer;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import foundry.veil.Veil;
+import foundry.veil.impl.client.render.fbostate.FboStateTracker;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector4i;
-import org.lwjgl.system.MemoryStack;
 
-import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.lwjgl.opengl.GL11C.*;
-import static org.lwjgl.opengl.GL30C.*;
+import static org.lwjgl.opengl.GL30C.GL_DRAW_FRAMEBUFFER;
+import static org.lwjgl.opengl.GL30C.GL_READ_FRAMEBUFFER;
 
 /**
  * Pushes/pops the current state of the bound framebuffer.
@@ -21,10 +20,13 @@ import static org.lwjgl.opengl.GL30C.*;
  *
  * @author Ocelot
  */
-public class FramebufferStack {
+public final class FramebufferStack {
 
     private static final List<State> STATE_STACK = new ArrayList<>(1);
     private static ResourceLocation lastPop;
+
+    private FramebufferStack() {
+    }
 
     /**
      * Pushes the current framebuffer to the stack.
@@ -37,18 +39,11 @@ public class FramebufferStack {
             return;
         }
 
-        Vector4i viewport = new Vector4i();
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            IntBuffer bufer = stack.mallocInt(4);
-            glGetIntegerv(GL_VIEWPORT, bufer);
-            viewport.set(bufer);
-        }
-
+        FboStateTracker tracker = FboStateTracker.getInstance();
         STATE_STACK.add(new State(
-                viewport,
-                glGetInteger(GL_FRAMEBUFFER_BINDING),
-                glGetInteger(GL_READ_FRAMEBUFFER_BINDING),
-                glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING),
+                tracker.getViewport(new Vector4i()),
+                tracker.getReadFramebuffer(),
+                tracker.getDrawFramebuffer(),
                 name));
         lastPop = null;
     }
@@ -72,13 +67,12 @@ public class FramebufferStack {
 
         lastPop = name;
         State state = STATE_STACK.removeLast();
-        if (state.framebuffer == AdvancedFbo.getMainFramebuffer().getId()) {
+        if (state.drawFramebuffer == AdvancedFbo.getMainFramebuffer().getId()) {
             AdvancedFbo.unbind();
             return;
         }
 
         Vector4i viewport = state.viewport;
-        GlStateManager._glBindFramebuffer(GL_FRAMEBUFFER, state.framebuffer);
         GlStateManager._glBindFramebuffer(GL_READ_FRAMEBUFFER, state.readFramebuffer);
         GlStateManager._glBindFramebuffer(GL_DRAW_FRAMEBUFFER, state.drawFramebuffer);
         RenderSystem.viewport(viewport.x, viewport.y, viewport.z, viewport.w);
@@ -104,7 +98,6 @@ public class FramebufferStack {
 
     private record State(
             Vector4i viewport,
-            int framebuffer,
             int readFramebuffer,
             int drawFramebuffer,
             @Nullable ResourceLocation name) {

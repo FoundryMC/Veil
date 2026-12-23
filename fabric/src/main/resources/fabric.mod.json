@@ -40,6 +40,7 @@
     "${mod_id}.command.mixins.json",
     "${mod_id}.debug.mixins.json",
     "${mod_id}.dynamicbuffer.mixins.json",
+    "${mod_id}.fbostate.mixins.json",
     "${mod_id}.fix.mixins.json",
     "${mod_id}.framebuffer.mixins.json",
     "${mod_id}.network.mixins.json",

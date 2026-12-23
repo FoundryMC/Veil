@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "foundry.veil.mixin.fbostate",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "foundry.veil.VeilMixinPluginImpl",
+  "client": [
+    "client.FboStateGlStateManagerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
+  
