@@ -15,6 +15,7 @@ import org.joml.Vector4fc;
 public interface LightProjectorData {
 
     ResourceLocation PROJECTION_ATLAS = Veil.veilPath("textures/atlas/light_projection.png");
+    ResourceLocation PROJECTION_ATLAS_INFO = Veil.veilPath("light_projection");
 
     @Nullable
     ResourceLocation getTextureLocation();

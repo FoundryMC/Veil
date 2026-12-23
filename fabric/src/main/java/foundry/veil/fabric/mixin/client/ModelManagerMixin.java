@@ -3,6 +3,7 @@ package foundry.veil.fabric.mixin.client;
 import com.google.common.collect.ImmutableMap;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import foundry.veil.Veil;
+import foundry.veil.api.client.render.light.LightProjectorData;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.resources.ResourceLocation;
 import org.objectweb.asm.Opcodes;
@@ -18,8 +19,7 @@ public class ModelManagerMixin {
     private static Map<ResourceLocation, ResourceLocation> addAtlases(Map<ResourceLocation, ResourceLocation> original) {
         final ImmutableMap.Builder<ResourceLocation, ResourceLocation> builder = ImmutableMap.builder();
         builder.putAll(original);
-        builder.put(Veil.veilPath("textures/atlas/light_projection.png"), Veil.veilPath("light_projection"));
+        builder.put(LightProjectorData.PROJECTION_ATLAS, LightProjectorData.PROJECTION_ATLAS_INFO);
         return builder.build();
     }
-
 }

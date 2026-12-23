@@ -168,6 +168,6 @@ public class VeilForgeClientEvents {
 
     @SubscribeEvent
     public static void registerAtlases(RegisterMaterialAtlasesEvent event) {
-        event.register(LightProjectorData.PROJECTION_ATLAS, Veil.veilPath("light_projection"));
+        event.register(LightProjectorData.PROJECTION_ATLAS, LightProjectorData.PROJECTION_ATLAS_INFO);
     }
 }
