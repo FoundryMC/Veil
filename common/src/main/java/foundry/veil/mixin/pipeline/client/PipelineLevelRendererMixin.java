@@ -19,6 +19,7 @@ import foundry.veil.api.client.render.framebuffer.VeilFramebuffers;
 import foundry.veil.api.client.render.rendertype.VeilRenderType;
 import foundry.veil.api.compat.SodiumCompat;
 import foundry.veil.ext.LevelRendererExtension;
+import foundry.veil.impl.client.render.light.VeilLightBuffer;
 import foundry.veil.impl.client.render.light.VoxelShadowGrid;
 import foundry.veil.impl.client.render.shader.VeilVanillaShaders;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -108,6 +109,7 @@ public abstract class PipelineLevelRendererMixin implements LevelRendererExtensi
     @Inject(method = "prepareCullFrustum", at = @At("HEAD"))
     public void veil$setupLevelCamera(Vec3 pos, Matrix4f frustumMatrix, Matrix4f projectionMatrix, CallbackInfo ci) {
         VeilRenderSystem.renderer().getCameraMatrices().update(projectionMatrix, frustumMatrix, pos.x(), pos.y(), pos.z());
+        VeilLightBuffer.update(VeilRenderSystem.renderer().getLightRenderer(), pos.x(), pos.y(), pos.z());
     }
 
     @Inject(method = "renderLevel", at = @At("TAIL"))
