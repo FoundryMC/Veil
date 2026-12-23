@@ -1,3 +1,2 @@
-- Necromancer keyframedAnimation improvements ([#202](https://github.com/FoundryMC/Veil/pull/202))
-- Bloom Module For Quasar ([#222](https://github.com/FoundryMC/Veil/pull/222))
-- Minor glsl fixes from glsl-processor `0.3.1`
+- Fix frame stutters when some other mods are installed ([#229](https://github.com/FoundryMC/Veil/issues/229))
+- Fix GPU stalls from asking OpenGL for current state ([#230](https://github.com/FoundryMC/Veil/issues/230))
