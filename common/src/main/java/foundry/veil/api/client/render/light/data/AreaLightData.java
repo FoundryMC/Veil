@@ -9,11 +9,19 @@ import foundry.veil.api.client.render.MatrixStack;
 import foundry.veil.api.client.render.light.DDALightData;
 import foundry.veil.api.client.render.light.InstancedLightData;
 import foundry.veil.api.client.render.light.LightGuideProvider;
+import foundry.veil.api.client.render.light.LightProjectorData;
+import foundry.veil.ext.TextureAtlasExtension;
 import imgui.ImGui;
+import imgui.type.ImString;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 import org.joml.*;
 
 import java.lang.Math;
@@ -24,7 +32,7 @@ import java.nio.ByteBuffer;
  *
  * @since 2.0.0
  */
-public class AreaLightData extends LightData implements InstancedLightData, DDALightData, EditorAttributeProvider, LightGuideProvider {
+public class AreaLightData extends LightData implements InstancedLightData, DDALightData, LightProjectorData, EditorAttributeProvider, LightGuideProvider {
 
     private static final float MAX_ANGLE_SIZE = (float) (65535.0 / 2.0 / Math.PI);
 
@@ -39,6 +47,9 @@ public class AreaLightData extends LightData implements InstancedLightData, DDAL
     protected boolean occlusionEnabled;
     protected float inscattering;
 
+    protected ResourceLocation textureLocation;
+    protected Vector4f textureUV;
+
     public AreaLightData() {
         this.matrix = new Matrix4d();
         this.position = new Vector3d();
@@ -50,6 +61,9 @@ public class AreaLightData extends LightData implements InstancedLightData, DDAL
         this.distance = 1.0F;
         this.occlusionEnabled = false;
         this.inscattering = 0.0F;
+
+        this.textureLocation = null;
+        this.textureUV = new Vector4f(0.0F, 0.0F, 1.0F, 1.0F);
     }
 
     /**
@@ -199,6 +213,44 @@ public class AreaLightData extends LightData implements InstancedLightData, DDAL
         return this;
     }
 
+    /**
+     * @since 4.7.0
+     */
+    public AreaLightData setTextureLocation(@Nullable ResourceLocation textureLocation) {
+        this.textureLocation = textureLocation;
+        this.markDirty();
+        return this;
+    }
+
+    /**
+     * @since 4.7.0
+     */
+    public AreaLightData setTextureUV(float u0, float v0, float u1, float v1) {
+        this.textureUV.set(u0, v0, u1, v1);
+        this.markDirty();
+        return this;
+    }
+
+    /**
+     * @since 4.7.0
+     */
+    public AreaLightData setTextureUVMax(float u, float v) {
+        this.textureUV.x = u;
+        this.textureUV.y = v;
+        this.markDirty();
+        return this;
+    }
+
+    /**
+     * @since 4.7.0
+     */
+    public AreaLightData setTextureUVMin(float u, float v) {
+        this.textureUV.z = u;
+        this.textureUV.w = v;
+        this.markDirty();
+        return this;
+    }
+
     @Override
     public AreaLightData setColor(Vector3fc color) {
         super.setColor(color);
@@ -230,6 +282,16 @@ public class AreaLightData extends LightData implements InstancedLightData, DDAL
     }
 
     @Override
+    public @Nullable ResourceLocation getTextureLocation() {
+        return this.textureLocation;
+    }
+
+    @Override
+    public Vector4fc getTextureUV() {
+        return this.textureUV;
+    }
+
+    @Override
     public void store(ByteBuffer buffer) {
         this.matrix.identity().rotation(this.orientation).translate(this.position).getFloats(buffer.position(), buffer);
         buffer.position(buffer.position() + Float.BYTES * 16);
@@ -246,6 +308,20 @@ public class AreaLightData extends LightData implements InstancedLightData, DDAL
         buffer.putFloat(this.distance);
         buffer.putFloat(this.occlusionEnabled ? 1.0F : 0.0F);
         buffer.putFloat(this.inscattering);
+
+        TextureAtlas atlas = Minecraft.getInstance().getModelManager().getAtlas(PROJECTION_ATLAS);
+        if (this.textureLocation != null && ((TextureAtlasExtension) atlas).veil$hasTexture(this.textureLocation)) {
+            TextureAtlasSprite sprite = atlas.getSprite(this.textureLocation);
+            buffer.putFloat(sprite.getU(this.textureUV.x));
+            buffer.putFloat(sprite.getV(this.textureUV.y));
+            buffer.putFloat(sprite.getU(this.textureUV.z));
+            buffer.putFloat(sprite.getV(this.textureUV.w));
+        } else {
+            buffer.putFloat(-1);
+            buffer.putFloat(-1);
+            buffer.putFloat(-1);
+            buffer.putFloat(-1);
+        }
     }
 
     @Override
@@ -350,6 +426,20 @@ public class AreaLightData extends LightData implements InstancedLightData, DDAL
         if (ImGui.dragScalar("In-scattering", editInscattering, 0.01F, 0.0F)) {
             this.setInscatteringStrength(editInscattering[0]);
         }
+
+        ImString resourceLocation = new ImString(this.textureLocation != null ? this.textureLocation.toString() : "", 256);
+        if (ImGui.inputText("Texture Location", resourceLocation)) {
+            var loc = ResourceLocation.tryParse(resourceLocation.get());
+
+            if (loc != null) {
+                this.setTextureLocation(loc);
+            }
+        }
+
+        float[] editUV = new float[]{this.textureUV.x, this.textureUV.y, this.textureUV.z, this.textureUV.w};
+        if (ImGui.dragFloat4("Texture UV", editUV, 0.005F, 0, 1)) {
+            this.setTextureUV(editUV[0], editUV[1], editUV[2], editUV[3]);
+        }
     }
 
     @Override
@@ -363,22 +453,22 @@ public class AreaLightData extends LightData implements InstancedLightData, DDAL
         Matrix4f pose = stack.position();
 
         consumer.addVertex(pose, -this.size.x, -this.size.y, 0).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
-        consumer.addVertex(pose, -this.size.x,  this.size.y, 0).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
-        consumer.addVertex(pose,  this.size.x,  this.size.y, 0).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
-        consumer.addVertex(pose,  this.size.x, -this.size.y, 0).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
+        consumer.addVertex(pose, -this.size.x, this.size.y, 0).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
+        consumer.addVertex(pose, this.size.x, this.size.y, 0).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
+        consumer.addVertex(pose, this.size.x, -this.size.y, 0).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
         consumer.addVertex(pose, -this.size.x, -this.size.y, 0).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
 
-        Vector3f endSize = new Vector3f(this.size.x + (this.distance * (float)Math.tan(this.angle * 0.5)), this.size.y + (this.distance * (float)Math.tan(this.angle * 0.5)), this.distance);
+        Vector3f endSize = new Vector3f(this.size.x + (this.distance * (float) Math.tan(this.angle * 0.5)), this.size.y + (this.distance * (float) Math.tan(this.angle * 0.5)), this.distance);
 
         consumer.addVertex(pose, -endSize.x, -endSize.y, this.distance).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
         consumer.addVertex(pose, -endSize.x, endSize.y, this.distance).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
-        consumer.addVertex(pose, -this.size.x,  this.size.y, 0).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
+        consumer.addVertex(pose, -this.size.x, this.size.y, 0).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
         consumer.addVertex(pose, -endSize.x, endSize.y, this.distance).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
         consumer.addVertex(pose, endSize.x, endSize.y, this.distance).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
-        consumer.addVertex(pose,  this.size.x,  this.size.y, 0).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
+        consumer.addVertex(pose, this.size.x, this.size.y, 0).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
         consumer.addVertex(pose, endSize.x, endSize.y, this.distance).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
         consumer.addVertex(pose, endSize.x, -endSize.y, this.distance).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
-        consumer.addVertex(pose,  this.size.x, -this.size.y, 0).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
+        consumer.addVertex(pose, this.size.x, -this.size.y, 0).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
         consumer.addVertex(pose, endSize.x, -endSize.y, this.distance).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
         consumer.addVertex(pose, -endSize.x, -endSize.y, this.distance).setColor(this.color.red(), this.color.green(), this.color.blue(), this.color.alpha());
 
