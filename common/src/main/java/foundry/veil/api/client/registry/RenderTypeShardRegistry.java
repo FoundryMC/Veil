@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import org.jetbrains.annotations.ApiStatus;
 
+import java.lang.ref.WeakReference;
 import java.util.*;
 import java.util.function.Predicate;
 
@@ -20,7 +21,11 @@ public final class RenderTypeShardRegistry {
 
     private static final Map<String, List<RenderStateShard>> SHARDS = new HashMap<>();
     private static final Set<GenericShard> GENERIC_SHARDS = new HashSet<>();
-    private static final Set<RenderType.CompositeRenderType> CREATED_RENDER_TYPES = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final List<WeakReference<RenderType.CompositeRenderType>> CREATED_RENDER_TYPES = new ArrayList<>();
+
+    private static final int MAX_STALE_CHECKS = 10;
+    private static int checkIndex;
+
     private RenderTypeShardRegistry() {
     }
 
@@ -53,11 +58,20 @@ public final class RenderTypeShardRegistry {
         List<RenderStateShard> newShards = Arrays.asList(shards);
         SHARDS.computeIfAbsent(name, unused -> new ArrayList<>()).addAll(newShards);
 
-        for (RenderType.CompositeRenderType renderType : CREATED_RENDER_TYPES) {
+        Iterator<WeakReference<RenderType.CompositeRenderType>> iterator = CREATED_RENDER_TYPES.iterator();
+        while (iterator.hasNext()) {
+            WeakReference<RenderType.CompositeRenderType> reference = iterator.next();
+            RenderType.CompositeRenderType renderType = reference.get();
+            if (renderType == null) {
+                iterator.remove();
+                continue;
+            }
+
             if (name.equals(VeilRenderType.getName(renderType))) {
                 ((CompositeStateExtension) (Object) renderType.state()).veil$addShards(newShards);
             }
         }
+        checkIndex = 0;
     }
 
     /**
@@ -72,11 +86,21 @@ public final class RenderTypeShardRegistry {
         }
         GENERIC_SHARDS.add(new GenericShard(filter, shards));
 
-        for (RenderType.CompositeRenderType renderType : CREATED_RENDER_TYPES) {
+        List<RenderStateShard> list = Arrays.asList(shards);
+        Iterator<WeakReference<RenderType.CompositeRenderType>> iterator = CREATED_RENDER_TYPES.iterator();
+        while (iterator.hasNext()) {
+            WeakReference<RenderType.CompositeRenderType> reference = iterator.next();
+            RenderType.CompositeRenderType renderType = reference.get();
+            if (renderType == null) {
+                iterator.remove();
+                continue;
+            }
+
             if (filter.test(renderType)) {
-                ((CompositeStateExtension) (Object) renderType.state()).veil$addShards(Arrays.asList(shards));
+                ((CompositeStateExtension) (Object) renderType.state()).veil$addShards(list);
             }
         }
+        checkIndex = 0;
     }
 
     // Implementation
@@ -99,10 +123,27 @@ public final class RenderTypeShardRegistry {
             }
         }
 
+        if (checkIndex >= CREATED_RENDER_TYPES.size()) {
+            checkIndex = 0;
+        }
+
+        // Every time a new entry is added, this makes sure old entries are cleaned up
+        // Most of the time this won't matter, but it does if some mods create new render
+        // types every frame.
+        // A limited number of entries are checked each time to prevent sudden stalls.
+        Iterator<WeakReference<RenderType.CompositeRenderType>> iterator = CREATED_RENDER_TYPES.listIterator(checkIndex);
+        for (int i = 0; i < MAX_STALE_CHECKS && iterator.hasNext(); i++) {
+            WeakReference<RenderType.CompositeRenderType> reference = iterator.next();
+            if (reference.get() == null) {
+                iterator.remove();
+            }
+            checkIndex++;
+        }
+
         if (shards != null) {
             ((CompositeStateExtension) (Object) renderType.state()).veil$addShards(shards);
         }
-        CREATED_RENDER_TYPES.add(renderType);
+        CREATED_RENDER_TYPES.add(new WeakReference<>(renderType));
     }
 
     private record GenericShard(Predicate<RenderType.CompositeRenderType> filter, RenderStateShard[] shards) {
