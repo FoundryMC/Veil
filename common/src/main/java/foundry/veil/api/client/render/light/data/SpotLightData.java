@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.*;
 
 import java.lang.Math;
@@ -46,8 +47,7 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
     protected float inscattering;
 
     protected ResourceLocation textureLocation;
-    protected Vector2f textureUVMin;
-    protected Vector2f textureUVMax;
+    protected Vector4f textureUV;
 
     public SpotLightData() {
         this.matrix = new Matrix4d();
@@ -61,9 +61,8 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
         this.occlusionEnabled = false;
         this.inscattering = 0.0F;
 
-        this.textureLocation = ResourceLocation.fromNamespaceAndPath("", "");
-        this.textureUVMin = new Vector2f();
-        this.textureUVMax = new Vector2f(1);
+        this.textureLocation = null;
+        this.textureUV = new Vector4f(0.0F, 0.0F, 1.0F, 1.0F);
     }
 
     @Override
@@ -180,27 +179,47 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
 
     /**
      * @since 4.4.0
-     * */
+     */
     public SpotLightData setInscatteringStrength(float inscattering) {
         this.inscattering = inscattering;
         this.markDirty();
         return this;
     }
 
-    public SpotLightData setTextureLocation(ResourceLocation textureLocation) {
+    /**
+     * @since 4.7.0
+     */
+    public SpotLightData setTextureLocation(@Nullable ResourceLocation textureLocation) {
         this.textureLocation = textureLocation;
         this.markDirty();
         return this;
     }
 
-    public SpotLightData setTextureUVMax(float u, float v) {
-        this.textureUVMax.set(u, v);
+    /**
+     * @since 4.7.0
+     */
+    public SpotLightData setTextureUV(float u0, float v0, float u1, float v1) {
+        this.textureUV.set(u0, v0, u1, v1);
         this.markDirty();
         return this;
     }
 
+    /**
+     * @since 4.7.0
+     */
+    public SpotLightData setTextureUVMax(float u, float v) {
+        this.textureUV.x = u;
+        this.textureUV.y = v;
+        this.markDirty();
+        return this;
+    }
+
+    /**
+     * @since 4.7.0
+     */
     public SpotLightData setTextureUVMin(float u, float v) {
-        this.textureUVMin.set(u, v);
+        this.textureUV.z = u;
+        this.textureUV.w = v;
         this.markDirty();
         return this;
     }
@@ -236,18 +255,13 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
     }
 
     @Override
-    public ResourceLocation getTextureLocation() {
+    public @Nullable ResourceLocation getTextureLocation() {
         return this.textureLocation;
     }
 
     @Override
-    public Vector2f getTextureUVMin() {
-        return this.textureUVMin;
-    }
-
-    @Override
-    public Vector2f getTextureUVMax() {
-        return this.textureUVMax;
+    public Vector4fc getTextureUV() {
+        return this.textureUV;
     }
 
     @Override
@@ -268,16 +282,12 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
         buffer.putFloat(this.inscattering);
 
         TextureAtlas atlas = Minecraft.getInstance().getModelManager().getAtlas(PROJECTION_ATLAS);
-
-        if (((TextureAtlasExtension) atlas).veil$hasTexture(this.getTextureLocation())) {
-            TextureAtlasSprite sprite = atlas.getSprite(this.getTextureLocation());
-            Vector2f uv0 = new Vector2f(sprite.getU(this.getTextureUVMin().x), sprite.getV(this.getTextureUVMin().y));
-            Vector2f uv1 = new Vector2f(sprite.getU(this.getTextureUVMax().x), sprite.getV(this.getTextureUVMax().y));
-
-            buffer.putFloat(uv0.x);
-            buffer.putFloat(uv0.y);
-            buffer.putFloat(uv1.x);
-            buffer.putFloat(uv1.y);
+        if (this.textureLocation != null && ((TextureAtlasExtension) atlas).veil$hasTexture(this.textureLocation)) {
+            TextureAtlasSprite sprite = atlas.getSprite(this.textureLocation);
+            buffer.putFloat(sprite.getU(this.textureUV.x));
+            buffer.putFloat(sprite.getV(this.textureUV.y));
+            buffer.putFloat(sprite.getU(this.textureUV.z));
+            buffer.putFloat(sprite.getV(this.textureUV.w));
         } else {
             buffer.putFloat(-1);
             buffer.putFloat(-1);
@@ -390,7 +400,7 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
             this.setInscatteringStrength(editInscattering[0]);
         }
 
-        ImString resourceLocation = new ImString(this.getTextureLocation().toString(), 256);
+        ImString resourceLocation = new ImString(this.textureLocation != null ? this.textureLocation.toString() : "", 256);
         if (ImGui.inputText("Texture Location", resourceLocation)) {
             var loc = ResourceLocation.tryParse(resourceLocation.get());
 
@@ -399,14 +409,9 @@ public class SpotLightData extends LightData implements InstancedLightData, DDAL
             }
         }
 
-        float[] editUVMin = new float[] { this.getTextureUVMin().x, this.getTextureUVMin().y };
-        if (ImGui.dragFloat2("Texture UV Min", editUVMin, 0.005F, 0, 1)) {
-            this.setTextureUVMin(editUVMin[0], editUVMin[1]);
-        }
-
-        float[] editUVMax = new float[] { this.getTextureUVMax().x, this.getTextureUVMax().y };
-        if (ImGui.dragFloat2("Texture UV Max", editUVMax, 0.005F, 0, 1)) {
-            this.setTextureUVMax(editUVMax[0], editUVMax[1]);
+        float[] editUV = new float[]{this.textureUV.x, this.textureUV.y, this.textureUV.z, this.textureUV.w};
+        if (ImGui.dragFloat4("Texture UV", editUV, 0.005F, 0, 1)) {
+            this.setTextureUV(editUV[0], editUV[1], editUV[2], editUV[3]);
         }
     }
 
