@@ -80,6 +80,7 @@ foundry.veil.impl.client.imgui
 foundry.veil.impl.client.necromancer.render
 foundry.veil.impl.client.render
 foundry.veil.impl.client.render.dynamicbuffer
+foundry.veil.impl.client.render.fbostate
 foundry.veil.impl.client.render.framebuffer
 foundry.veil.impl.client.render.light
 foundry.veil.impl.client.render.perspective
@@ -112,6 +113,7 @@ foundry.veil.mixin.debug.client
 foundry.veil.mixin.debug.client.profiler
 foundry.veil.mixin.dynamicbuffer.accessor
 foundry.veil.mixin.dynamicbuffer.client
+foundry.veil.mixin.fbostate.client
 foundry.veil.mixin.fix
 foundry.veil.mixin.framebuffer.accessor
 foundry.veil.mixin.necromancer.client
@@ -133,5 +135,6 @@ foundry.veil.mixin.screenshake.client
 foundry.veil.mixin.shader_recompile.accessor
 foundry.veil.mixin.shader_recompile.client
 foundry.veil.mixin.shader.client
+foundry.veil.mixinhelper.fbostate.client
 foundry.veil.platform
 foundry.veil.platform.registry
