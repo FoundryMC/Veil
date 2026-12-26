@@ -194,7 +194,7 @@ Syntax:
 
 Quasar uses codecs to read its particles from resource packs. If you are not familiar with what a codec is,
 read up [here](https://gist.github.com/Drullkus/1bca3f2d7f048b1fe03be97c28f87910) or, if you are more familiar with
-Java, [here (Fabric)](https://docs.fabricmc.net/develop/codecs) or [here (NeoForge)](https://docs.neoforged.net/docs/datastorage/codecs).
+Java, [here (Fabric)](https://docs.fabricmc.net/develop/serialization/codecs) or [here (NeoForge)](https://docs.neoforged.net/docs/datastorage/codecs).
 
 When you don't know what fields an entry may have, search it up on [Veil's Github](https://github.com/FoundryMC/Veil) or, if it is a Minecraft codec, use [Linkie](https://linkie.shedaniel.dev/mappings?namespace=mojang_raw&version=1.21.1&search=&translateMode=none).
 
