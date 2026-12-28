@@ -153,7 +153,7 @@ public class CompositeStateMixin implements VeilRenderTypeAccessor, CompositeSta
     }
 
     @Override
-    public void veil$addShards(Collection<RenderStateShard> shards) {
+    public synchronized void veil$addShards(Collection<RenderStateShard> shards) {
         if (shards.isEmpty()) {
             return;
         }
