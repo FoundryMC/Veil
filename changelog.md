@@ -1,2 +1,2 @@
-- Fix frame stutters when some other mods are installed ([#229](https://github.com/FoundryMC/Veil/issues/229))
-- Fix GPU stalls from asking OpenGL for current state ([#230](https://github.com/FoundryMC/Veil/issues/230))
+- Fix *more* formatting issues with operations, compares, and conditions
+- Fix startup crash when a render type is created while Veil registers its shards ([#233](https://github.com/FoundryMC/Veil/issues/233))
